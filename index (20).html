@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پورتال سفارش</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#14213d;--muted:#667085;--line:#e6e8ee;--bg:#f5f6f8;--brand:#0f5c4c;--brand-2:#0a4437;--accent:#f2b544;--radius:16px}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  button:disabled{opacity:.55;cursor:wait}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .btn{background:var(--brand);color:#fff;border-radius:12px;padding:12px 20px;font-weight:700}
+  .btn:hover{background:var(--brand-2)}
+  .wide{width:100%}
+  .link{color:var(--brand);font-weight:500;padding:6px 0}
+  .field{display:block;margin-bottom:14px;font-weight:500}
+  input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .ltr{direction:ltr;text-align:left}
+
+  #auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+  .hero{background:linear-gradient(150deg,var(--brand),var(--brand-2));color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center}
+  .hero h1{font-size:38px;line-height:1.5;margin:0 0 12px;font-weight:800}
+  .hero p{opacity:.8;margin:0;max-width:380px}
+  .mark{width:52px;height:6px;background:var(--accent);border-radius:6px;margin-bottom:28px}
+  .side{display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:32px;box-shadow:0 18px 50px rgba(20,33,61,.08)}
+  .card h2{margin:0 0 4px;font-size:23px}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+  .links{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}
+
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px}
+  .top strong{font-size:19px}
+  nav{display:flex;gap:24px}
+  nav button{padding:12px 0 10px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700}
+  nav button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+  main.wrap{padding-top:24px;padding-bottom:120px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
+  .product{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px}
+  .product.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+  .product h3{margin:0;font-size:16px;flex:1}
+  .price{font-weight:800;font-size:20px}
+  .price small{font-weight:400;font-size:13px;color:var(--muted)}
+  .step{display:flex;align-items:center;gap:8px;direction:ltr}
+  .step button{width:42px;height:42px;border-radius:12px;background:var(--bg);font-size:22px;flex:none}
+  .step input{text-align:center;padding:8px}
+  .cart{position:fixed;bottom:16px;inset-inline:16px;max-width:1000px;margin:auto;background:var(--ink);color:#fff;border-radius:var(--radius);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .cart .btn{background:var(--accent);color:var(--ink)}
+  .order{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+  .line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .badge{background:#e7f3ef;color:var(--brand);border-radius:99px;padding:1px 12px;font-size:13px;font-weight:700}
+  .empty{color:var(--muted);text-align:center;padding:48px 0;grid-column:1/-1}
+  dialog{border:0;border-radius:22px;padding:24px;width:min(440px,92vw);color:var(--ink)}
+  dialog::backdrop{background:rgba(20,33,61,.45)}
+  .actions{display:flex;gap:10px;margin-top:18px;align-items:center}
+  #toast{position:fixed;top:16px;inset-inline:16px;max-width:420px;margin:auto;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;text-align:center}
+  @media (max-width:760px){
+    #auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .hero{padding:28px 24px}.hero h1{font-size:24px}.hero p,.mark{display:none}
+    .side{align-items:flex-start;padding:16px}.card{padding:24px}
+  }
+  .product img,.noimg{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--bg);border-radius:12px}
+  .specs{margin:0;color:var(--muted);font-size:14px;white-space:pre-line;flex:1}
+  .product h3{flex:none}
+  .weight{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:8px}
+  #google{display:flex;justify-content:center;margin-top:18px;direction:ltr}
+</style>
+</head>
+<body>
+<div id="toast" role="status" hidden></div>
+
+<div id="auth" hidden>
+  <div class="hero"><div class="mark"></div><h1>سفارش عمده، ساده و سریع</h1><p>محصولات را ببینید، سفارش دهید و وضعیت سفارش‌هایتان را پیگیری کنید.</p></div>
+  <div class="side">
+    <div class="card">
+      <form id="fLogin">
+        <h2>ورود به حساب</h2><p class="sub">با ایمیل و رمز عبور خود وارد شوید.</p>
+        <label class="field">ایمیل<input id="email" type="email" class="ltr" autocomplete="username" required></label>
+        <label class="field">رمز عبور<input id="password" type="password" class="ltr" autocomplete="current-password" required></label>
+        <button class="btn wide">ورود</button>
+        <div id="google"></div>
+        <div class="links"><button type="button" class="link" data-code="first">اولین بار است؟</button><button type="button" class="link" data-code="forgot">فراموشی رمز</button></div>
+      </form>
+      <form id="fEmail" hidden>
+        <h2 id="emailTitle"></h2><p class="sub">کد تأیید به ایمیل شما فرستاده می‌شود.</p>
+        <label class="field">ایمیل<input id="codeEmail" type="email" class="ltr" autocomplete="username" required></label>
+        <button class="btn wide">دریافت کد</button>
+        <div class="links"><button type="button" class="link" data-back>بازگشت به ورود</button></div>
+      </form>
+      <form id="fCode" hidden>
+        <h2>کد تأیید</h2><p class="sub">کد ۶ رقمی ارسال‌شده به ایمیل را وارد کنید. پوشه‌ی اسپم را هم ببینید.</p>
+        <label class="field">کد<input id="code" class="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+        <button class="btn wide">تأیید</button>
+        <div class="links"><button type="button" class="link" data-back>بازگشت به ورود</button></div>
+      </form>
+      <form id="fPass" hidden>
+        <h2>تعیین رمز عبور</h2><p class="sub">حداقل ۸ کاراکتر. دفعه‌های بعد با همین رمز وارد می‌شوید.</p>
+        <label class="field">رمز جدید<input id="p1" type="password" class="ltr" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+        <label class="field">تکرار رمز<input id="p2" type="password" class="ltr" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+        <button class="btn wide">ذخیره و ورود</button>
+        <div class="links"><button type="button" class="link" data-back>بازگشت به ورود</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="shop" hidden>
+  <header><div class="wrap">
+    <div class="top"><strong id="business"></strong><button id="out" class="link">خروج</button></div>
+    <nav><button id="tabProducts" aria-selected="true">محصولات</button><button id="tabOrders" aria-selected="false">سفارش‌های من</button></nav>
+  </div></header>
+  <main class="wrap">
+    <section id="vProducts">
+      <input id="search" type="search" placeholder="جستجوی محصول…" aria-label="جستجوی محصول">
+      <div id="products" class="grid"></div>
+    </section>
+    <section id="vOrders" hidden></section>
+  </main>
+  <div id="cart" class="cart" hidden><div><strong id="count"></strong></div><button id="review" class="btn">مشاهده و ثبت سفارش</button></div>
+</div>
+
+<dialog id="dlg">
+  <h3>تأیید سفارش</h3><div id="summary"></div>
+  <div class="actions"><button id="order" class="btn">ثبت نهایی</button><button id="close" class="link">ویرایش</button></div>
+</dialog>
+
+<script>
+// آدرس Web App که به /exec ختم می‌شود
+const API_URL = 'https://script.google.com/macros/s/AKfycbzlkO4b-QnhhGapI-lm7BuODifcpHGYkgf-IACJMlVGJZkQovN4Y16B-KQ_UyGfwr_3_g/exec';
+const GOOGLE_CLIENT_ID = '1krcExDLnLZbC_X7Zil5pC7n4ywSHdBCTdRTidgViNoc';
+const MSG = {
+  google: 'ورود با گوگل انجام نشد. با ایمیل و رمز وارد شوید.',
+  notcustomer: 'این ایمیل در فهرست مشتریان ما نیست.',
+  login: 'ایمیل یا رمز عبور درست نیست.',
+  locked: 'تلاش‌های ناموفق زیاد شد. ۱۵ دقیقه بعد دوباره امتحان کنید یا «فراموشی رمز» را بزنید.',
+  wait: 'کمی صبر کنید و دوباره تلاش کنید.',
+  busy: 'سیستم مشغول است. چند لحظه بعد دوباره تلاش کنید.',
+  code: 'کد نادرست یا منقضی است.',
+  weak: 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
+  expired: 'مهلت تمام شد. دوباره کد بگیرید.',
+  auth: 'لطفاً دوباره وارد شوید.',
+  items: 'برخی محصولات تغییر کرده‌اند. صفحه را تازه کنید.',
+  fail: 'مشکلی پیش آمد. لطفاً کمی بعد دوباره تلاش کنید.'
+};
+const STATUS = { new: 'ثبت شده', confirmed: 'تأیید شده', sent: 'ارسال شده', cancelled: 'لغو شده' };
+const $ = id => document.getElementById(id);
+let token = '', setupToken = '', products = [], cart = {}, requestId = '', timer;
+try { token = localStorage.getItem('token') || ''; } catch (e) {}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function say(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(timer); timer = setTimeout(() => t.hidden = true, 6000); }
+function saveToken(t) { token = t; try { localStorage.setItem('token', t); } catch (e) {} }
+
+// جزئیات فنی فقط در Console نوشته می‌شود
+async function api(btn, fn, ...args) {
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+    const r = await res.json();
+    if (!r.error) return r;
+    say(MSG[r.error] || MSG.fail);
+    if (r.error === 'auth') showAuth();
+    if (r.error === 'expired') step('fEmail');
+  } catch (e) {
+    console.error('API', fn, e);
+    say(MSG.fail);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+  return null;
+}
+
+function step(id) { ['fLogin', 'fEmail', 'fCode', 'fPass'].forEach(f => $(f).hidden = f !== id); }
+function showAuth() { saveToken(''); cart = {}; $('dlg').close(); $('shop').hidden = true; $('auth').hidden = false; step('fLogin'); }
+function onSubmit(id, handler) { $(id).onsubmit = e => { e.preventDefault(); handler(e.target.querySelector('.btn')); }; }
+
+document.querySelectorAll('[data-code]').forEach(b => b.onclick = () => {
+  $('emailTitle').textContent = b.dataset.code === 'first' ? 'فعال‌سازی حساب' : 'بازیابی رمز عبور';
+  $('codeEmail').value = $('email').value;
+  step('fEmail');
+});
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => step('fLogin'));
+
+onSubmit('fLogin', async btn => {
+  const r = await api(btn, 'login', $('email').value, $('password').value);
+  if (r) enter(r.token);
+});
+onSubmit('fEmail', async btn => {
+  if (await api(btn, 'requestCode', $('codeEmail').value)) { $('code').value = ''; step('fCode'); }
+});
+onSubmit('fCode', async btn => {
+  const r = await api(btn, 'verifyCode', $('codeEmail').value, $('code').value);
+  if (r) { setupToken = r.setupToken; step('fPass'); }
+});
+onSubmit('fPass', async btn => {
+  if ($('p1').value !== $('p2').value) return say('دو رمز یکسان نیستند.');
+  const r = await api(btn, 'setPassword', setupToken, $('p1').value);
+  if (r) enter(r.token);
+});
+
+function enter(t) { $('toast').hidden = true; saveToken(t); ['password', 'p1', 'p2', 'code'].forEach(i => $(i).value = ''); load(); }
+
+async function load() {
+  const r = await api(null, 'getCatalog', token);
+  if (!r) { if ($('shop').hidden) $('auth').hidden = false; return; }
+  products = r.products;
+  $('business').textContent = r.business;
+  $('auth').hidden = true; $('shop').hidden = false;
+  drawProducts(); drawOrders(r.orders); updateCart();
+}
+
+function setQty(key, value, input, card) {
+  const n = Math.min(10000, Math.max(0, Math.floor(Number(value) || 0)));
+  if (n) cart[key] = n; else delete cart[key];
+  input.value = n || '';
+  card.classList.toggle('on', !!card.querySelector('input[data-on]') || n > 0);
+  if (n) input.dataset.on = 1; else delete input.dataset.on;
+  card.classList.toggle('on', !!card.querySelector('input[data-on]'));
+  requestId = '';
+  updateCart();
+}
+const keyOf = (p, w) => JSON.stringify([p.id, w]);
+function stepper(p, weight, card) {
+  const key = keyOf(p, weight), label = (p.name + ' ' + weight).trim();
+  const box = el('div', 'step'), minus = el('button', '', '−'), input = el('input'), plus = el('button', '', '+');
+  input.type = 'number'; input.min = 0; input.placeholder = '0'; input.value = cart[key] || '';
+  if (cart[key]) input.dataset.on = 1;
+  input.setAttribute('aria-label', 'تعداد ' + label);
+  minus.setAttribute('aria-label', 'کم کردن ' + label); plus.setAttribute('aria-label', 'اضافه کردن ' + label);
+  minus.onclick = () => setQty(key, (cart[key] || 0) - 1, input, card);
+  plus.onclick = () => setQty(key, (cart[key] || 0) + 1, input, card);
+  input.onchange = () => setQty(key, input.value, input, card);
+  box.append(minus, input, plus);
+  return box;
+}
+// لینک Drive به لینک عکس تبدیل می‌شود
+function imageUrl(u) {
+  const drive = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  return drive ? 'https://drive.google.com/thumbnail?id=' + drive[1] + '&sz=w600' : u;
+}
+function drawProducts() {
+  const q = $('search').value.trim().toLowerCase();
+  const cards = products.filter(p => (p.name + ' ' + p.specs).toLowerCase().includes(q)).map(p => {
+    const card = el('article', 'product');
+    let picture = el('div', 'noimg');
+    if (p.image) { picture = el('img'); picture.src = imageUrl(p.image); picture.alt = p.name; picture.loading = 'lazy'; }
+    card.append(picture, el('h3', '', p.name), el('p', 'specs', p.specs));
+    if (p.weights.length) p.weights.forEach(w => {
+      const row = el('div', 'weight');
+      row.append(el('strong', '', w), stepper(p, w, card));
+      card.append(row);
+    });
+    else card.append(el('div', '', p.unit), stepper(p, '', card));
+    card.classList.toggle('on', !!card.querySelector('input[data-on]'));
+    return card;
+  });
+  $('products').replaceChildren(...(cards.length ? cards : [el('div', 'empty', 'محصولی پیدا نشد.')]));
+}
+const chosen = () => products.flatMap(p => (p.weights.length ? p.weights : ['']).filter(w => cart[keyOf(p, w)])
+  .map(w => ({ id: p.id, name: p.name, weight: w, qty: cart[keyOf(p, w)] })));
+const title = i => i.name + (i.weight ? ' — ' + i.weight : '');
+function updateCart() {
+  const n = chosen().length;
+  $('cart').hidden = !n || $('vProducts').hidden;
+  $('count').textContent = n + ' قلم انتخاب شده';
+}
+function line(a, b) { const d = el('div', 'line'); d.append(el('span', '', a), el('span', '', b)); return d; }
+function drawOrders(rows) {
+  const groups = new Map();
+  rows.forEach(o => groups.set(o.id, [...(groups.get(o.id) || []), o]));
+  const boxes = [...groups].map(([id, items]) => {
+    const box = el('article', 'order'), head = el('div', 'line');
+    head.append(el('strong', '', items[0].date + ' · ' + id), el('span', 'badge', STATUS[items[0].status] || items[0].status));
+    box.append(head, ...items.map(i => line(title(i), '× ' + i.qty)));
+    return box;
+  });
+  $('vOrders').replaceChildren(...(boxes.length ? boxes : [el('div', 'empty', 'هنوز سفارشی ثبت نکرده‌اید.')]));
+}
+function tab(orders) {
+  $('vProducts').hidden = orders; $('vOrders').hidden = !orders;
+  $('tabProducts').setAttribute('aria-selected', !orders); $('tabOrders').setAttribute('aria-selected', orders);
+  updateCart();
+}
+$('tabProducts').onclick = () => tab(false);
+$('tabOrders').onclick = () => tab(true);
+$('search').oninput = drawProducts;
+$('review').onclick = () => {
+  $('summary').replaceChildren(...chosen().map(i => line(title(i), '× ' + i.qty)));
+  $('dlg').showModal();
+};
+$('close').onclick = () => $('dlg').close();
+$('order').onclick = async () => {
+  requestId = requestId || Date.now() + '-' + Math.random().toString(36).slice(2);
+  const items = chosen().map(i => ({ id: i.id, weight: i.weight, qty: i.qty }));
+  const r = await api($('order'), 'placeOrder', token, items, requestId);
+  $('dlg').close();
+  if (!r) return;
+  cart = {}; requestId = '';
+  say('سفارش شما ثبت شد: ' + r.orderId);
+  await load(); tab(true); scrollTo(0, 0);
+};
+$('out').onclick = () => { api(null, 'logout', token); showAuth(); };
+function initGoogle() {
+  if (GOOGLE_CLIENT_ID.startsWith('PASTE')) return;
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: async g => {
+    const r = await api(null, 'googleLogin', g.credential);
+    if (r) enter(r.token);
+  } });
+  google.accounts.id.renderButton($('google'), { theme: 'outline', size: 'large', width: 300, locale: 'fa' });
+}
+const gsi = document.createElement('script');
+gsi.src = 'https://accounts.google.com/gsi/client'; gsi.onload = initGoogle;
+document.head.append(gsi);
+if (token) load(); else $('auth').hidden = false;
+</script>
+</body>
+</html>
