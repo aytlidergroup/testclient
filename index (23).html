@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4c">
+<title>Portal Comenzi</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--muted:#667085;--line:#e4e7ec;--bg:#f4f6f8;--brand:#0f5c4c;--brand-2:#0a4437;--soft:#e7f3ef;--accent:#f2b544}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+textarea{resize:vertical;min-height:70px}
+.btn{background:var(--brand);color:#fff;border-radius:12px;padding:13px 20px;font-weight:800}
+.btn:hover{background:var(--brand-2)}
+.wide{width:100%}
+.link{color:var(--brand);font-weight:700;padding:6px 0}
+.field{display:block;margin-bottom:14px;font-weight:700;font-size:14px}
+.field input,.field textarea{margin-top:4px;font-weight:400}
+
+#auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.hero{background:linear-gradient(150deg,var(--brand),var(--brand-2));color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:40px;line-height:1.2;margin:0 0 14px;font-weight:800}
+.hero p{opacity:.82;margin:0;max-width:380px}
+.mark{width:52px;height:6px;background:var(--accent);border-radius:6px;margin-bottom:28px}
+.side{display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:32px;box-shadow:0 18px 50px rgba(20,33,61,.08)}
+.card h2{margin:0 0 4px;font-size:23px}
+.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+.links{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:14px}
+#google{display:flex;justify-content:center;margin-top:18px}
+
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
+.top strong{font-size:19px;display:block;line-height:1.3}
+.top small{color:var(--muted)}
+nav{display:flex;gap:24px}
+nav button{padding:10px 0;border-bottom:3px solid transparent;color:var(--muted);font-weight:800}
+nav button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+main.wrap{padding-top:18px;padding-bottom:130px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:700;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:12px;align-items:start}
+.product{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.product.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.product img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--bg);border-radius:12px}
+.product h3{margin:0;font-size:17px;line-height:1.35}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.badge{background:var(--soft);color:var(--brand);border-radius:99px;padding:2px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr 156px;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--brand);font-size:22px;font-weight:700;flex:none}
+.step input{text-align:center;padding:8px 2px;min-width:0;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{display:none}
+.total{font-size:13px;font-weight:800;color:var(--brand);text-align:right}
+.cart{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:14px;right:14px;max-width:1068px;margin:auto;background:var(--ink);color:#fff;border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(20,33,61,.3)}
+.cart .btn{background:var(--accent);color:var(--ink)}
+.order{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.line span:last-child{font-weight:800;white-space:nowrap}
+.note{color:var(--muted);font-size:14px;margin:8px 0}
+.empty{color:var(--muted);text-align:center;padding:48px 0;grid-column:1/-1}
+dialog{border:0;border-radius:22px;padding:22px;width:min(520px,94vw);max-height:92vh;color:var(--ink)}
+dialog::backdrop{background:rgba(20,33,61,.5)}
+dialog h3{margin:0 0 8px;font-size:20px}
+.actions{display:flex;gap:14px;margin-top:8px;align-items:center}
+#dlgMsg{color:#b42318;font-weight:700;margin:8px 0}
+#toast{position:fixed;top:14px;left:14px;right:14px;max-width:440px;margin:auto;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;text-align:center}
+#loading{text-align:center;padding:40vh 16px 0;color:var(--muted);font-weight:700}
+@media (max-width:760px){
+  #auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .hero{padding:28px 24px}.hero h1{font-size:25px;margin:0}.hero p,.mark{display:none}
+  .side{align-items:flex-start;padding:14px}.card{padding:22px}
+}
+</style>
+</head>
+<body>
+<div id="toast" role="status" hidden></div>
+<div id="loading" hidden>Se încarcă…</div>
+
+<div id="auth" hidden>
+  <div class="hero"><div class="mark"></div><h1>Comenzi en-gros, simplu și rapid</h1><p>Alegeți produsele, trimiteți comanda și urmăriți statusul ei.</p></div>
+  <div class="side">
+    <div class="card">
+      <form id="fLogin">
+        <h2>Autentificare</h2><p class="sub">Accesul este permis doar clienților înregistrați.</p>
+        <label class="field">E-mail<input id="email" type="email" autocomplete="username" required></label>
+        <label class="field">Parolă<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn wide">Intră în cont</button>
+        <div id="google"></div>
+        <div class="links"><button type="button" class="link" data-code="first">Prima autentificare?</button><button type="button" class="link" data-code="forgot">Am uitat parola</button></div>
+      </form>
+      <form id="fEmail" hidden>
+        <h2 id="emailTitle"></h2><p class="sub">Vă trimitem un cod de verificare pe e-mail.</p>
+        <label class="field">E-mail<input id="codeEmail" type="email" autocomplete="username" required></label>
+        <button class="btn wide">Trimite codul</button>
+        <div class="links"><button type="button" class="link" data-back>Înapoi la autentificare</button></div>
+      </form>
+      <form id="fCode" hidden>
+        <h2>Cod de verificare</h2><p class="sub">Introduceți codul din 6 cifre. Verificați și folderul Spam.</p>
+        <label class="field">Cod<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+        <button class="btn wide">Verifică</button>
+        <div class="links"><button type="button" class="link" data-back>Înapoi la autentificare</button></div>
+      </form>
+      <form id="fPass" hidden>
+        <h2>Alegeți parola</h2><p class="sub">Minimum 8 caractere.</p>
+        <label class="field">Parola nouă<input id="p1" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+        <label class="field">Repetați parola<input id="p2" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+        <button class="btn wide">Salvează și intră</button>
+        <div class="links"><button type="button" class="link" data-back>Înapoi la autentificare</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="shop" hidden>
+  <header><div class="wrap">
+    <div class="top"><div><strong id="business"></strong><small id="who"></small></div><button id="out" class="link">Ieșire</button></div>
+    <nav><button id="tabProducts" aria-selected="true">Produse</button><button id="tabOrders" aria-selected="false">Comenzile mele</button></nav>
+  </div></header>
+  <main class="wrap">
+    <section id="vProducts">
+      <input id="search" type="search" placeholder="Caută după nume sau cod…" aria-label="Caută produs">
+      <div id="chips" class="chips"></div>
+      <div id="products" class="grid"></div>
+    </section>
+    <section id="vOrders" hidden></section>
+  </main>
+  <div id="cart" class="cart" hidden><strong id="count"></strong><button id="review" class="btn">Vezi coșul</button></div>
+</div>
+
+<dialog id="dlg">
+  <h3>Coșul dumneavoastră</h3>
+  <div id="summary"></div>
+  <p class="total" id="sumKg"></p>
+  <label class="field">Data livrării dorite (opțional)<input id="delivery" type="date"></label>
+  <label class="field">Observații (opțional)<textarea id="note" maxlength="500"></textarea></label>
+  <p id="dlgMsg" role="alert"></p>
+  <div class="actions"><button id="order" class="btn">Trimite comanda</button><button id="close" class="link">Continuă cumpărăturile</button></div>
+</dialog>
+
+<script>
+// Adresa Web App a scriptului NOU (se termină cu /exec)
+const API_URL = 'PUNETI_AICI_ADRESA_EXEC';
+// Opțional: ID client Google (se termină cu .apps.googleusercontent.com)
+const GOOGLE_CLIENT_ID = '';
+
+const MSG = {
+  google: 'Autentificarea cu Google nu a reușit. Folosiți e-mailul și parola.',
+  notcustomer: 'Acest e-mail nu este în lista clienților noștri.',
+  login: 'E-mail sau parolă greșită.',
+  locked: 'Prea multe încercări. Reveniți peste 15 minute.',
+  wait: 'Așteptați un minut și încercați din nou.',
+  quota: 'Nu mai putem trimite e-mailuri astăzi. Încercați mâine.',
+  busy: 'Sistemul este ocupat. Încercați din nou.',
+  code: 'Cod greșit sau expirat.',
+  weak: 'Parola trebuie să aibă cel puțin 8 caractere.',
+  expired: 'Timpul a expirat. Cereți un cod nou.',
+  auth: 'Autentificați-vă din nou.',
+  items: 'Unele produse s-au modificat. Reîncărcați pagina.',
+  fail: 'A apărut o problemă. Încercați din nou.'
+};
+const $ = id => document.getElementById(id);
+let token = '', setupToken = '', products = [], cart = {}, requestId = '', type = '', who = '', timer;
+try { token = localStorage.getItem('po_token') || ''; } catch (e) {}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function say(text) {
+  if ($('dlg').open) { $('dlgMsg').textContent = text; return; }
+  const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(timer); timer = setTimeout(() => t.hidden = true, 6000);
+}
+function store(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+function saveToken(t) { token = t; store('po_token', t); }
+function saveCart() { store('po_cart', JSON.stringify({ who, cart })); requestId = ''; }
+
+async function api(btn, fn, ...args) {
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+    const r = await res.json();
+    if (!r.error) return r;
+    if (r.error === 'auth') showAuth();
+    if (r.error === 'expired') step('fEmail');
+    say(MSG[r.error] || MSG.fail);
+  } catch (e) {
+    console.error('API', fn, e);
+    say(MSG.fail);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+  return null;
+}
+
+function step(id) { ['fLogin', 'fEmail', 'fCode', 'fPass'].forEach(f => $(f).hidden = f !== id); }
+function showAuth() { saveToken(''); cart = {}; if ($('dlg').open) $('dlg').close(); $('shop').hidden = true; $('auth').hidden = false; step('fLogin'); }
+function onSubmit(id, handler) { $(id).onsubmit = e => { e.preventDefault(); handler(e.target.querySelector('.btn')); }; }
+
+document.querySelectorAll('[data-code]').forEach(b => b.onclick = () => {
+  $('emailTitle').textContent = b.dataset.code === 'first' ? 'Activare cont' : 'Resetare parolă';
+  $('codeEmail').value = $('email').value;
+  step('fEmail');
+});
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => step('fLogin'));
+onSubmit('fLogin', async btn => { const r = await api(btn, 'login', $('email').value, $('password').value); if (r) enter(r.token); });
+onSubmit('fEmail', async btn => { if (await api(btn, 'requestCode', $('codeEmail').value)) { $('code').value = ''; step('fCode'); } });
+onSubmit('fCode', async btn => {
+  const r = await api(btn, 'verifyCode', $('codeEmail').value, $('code').value);
+  if (r) { setupToken = r.setupToken; step('fPass'); }
+});
+onSubmit('fPass', async btn => {
+  if ($('p1').value !== $('p2').value) return say('Parolele nu coincid.');
+  const r = await api(btn, 'setPassword', setupToken, $('p1').value);
+  if (r) enter(r.token);
+});
+
+function enter(t) { $('toast').hidden = true; saveToken(t); ['password', 'p1', 'p2', 'code'].forEach(i => $(i).value = ''); load(); }
+
+async function load() {
+  $('auth').hidden = true; if ($('shop').hidden) $('loading').hidden = false;
+  const r = await api(null, 'getCatalog', token);
+  $('loading').hidden = true;
+  if (!r) { if ($('shop').hidden) $('auth').hidden = false; return; }
+  products = r.products; who = r.email;
+  try { const s = JSON.parse(localStorage.getItem('po_cart')); cart = s && s.who === who ? s.cart : {}; } catch (e) { cart = {}; }
+  // șterge din coș ce nu mai este disponibil
+  const valid = new Set(products.flatMap(p => sizes(p).map(w => keyOf(p, w.label))));
+  Object.keys(cart).forEach(k => { if (!valid.has(k)) delete cart[k]; });
+  $('business').textContent = r.business; $('who').textContent = r.email;
+  $('shop').hidden = false;
+  drawChips(); drawProducts(); drawOrders(r.orders); updateCart();
+}
+
+const sizes = p => p.doner ? p.weights : [{ label: '', kg: 0 }];
+const keyOf = (p, w) => JSON.stringify([p.id, w]);
+const fmt = n => n.toLocaleString('ro-RO', { maximumFractionDigits: 3 });
+const chosen = () => products.flatMap(p => sizes(p).filter(w => cart[keyOf(p, w.label)])
+  .map(w => ({ p, weight: w.label, kg: w.kg * cart[keyOf(p, w.label)], qty: cart[keyOf(p, w.label)] })));
+
+function stepper(p, weight, changed) {
+  const key = keyOf(p, weight), label = (p.name + ' ' + weight).trim();
+  const box = el('div', 'step'), minus = el('button', '', '−'), input = el('input'), plus = el('button', '', '+');
+  input.type = 'number'; input.min = 0; input.inputMode = 'numeric'; input.placeholder = '0'; input.value = cart[key] || '';
+  input.setAttribute('aria-label', 'Cantitate ' + label);
+  minus.type = plus.type = 'button';
+  minus.setAttribute('aria-label', 'Scade ' + label); plus.setAttribute('aria-label', 'Adaugă ' + label);
+  const set = v => {
+    const n = Math.min(10000, Math.max(0, Math.floor(Number(v) || 0)));
+    if (n) cart[key] = n; else delete cart[key];
+    input.value = n || '';
+    saveCart(); updateCart(); changed();
+  };
+  minus.onclick = () => set((cart[key] || 0) - 1);
+  plus.onclick = () => set((cart[key] || 0) + 1);
+  input.oninput = () => set(input.value);
+  box.append(minus, input, plus);
+  return box;
+}
+
+function imageUrl(u) {
+  const d = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  return d ? 'https://drive.google.com/thumbnail?id=' + d[1] + '&sz=w600' : u;
+}
+
+function drawChips() {
+  const types = [...new Set(products.map(p => p.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'));
+  if (!types.includes(type)) type = '';
+  $('chips').replaceChildren(...['', ...types].map(t => {
+    const b = el('button', 'chip', t || 'Toate');
+    b.setAttribute('aria-pressed', t === type);
+    b.onclick = () => { type = t; drawChips(); drawProducts(); };
+    return b;
+  }));
+}
+
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function drawProducts() {
+  const q = plain($('search').value.trim());
+  const cards = products.filter(p => (!type || p.type === type) && plain(p.name + ' ' + p.code).includes(q)).map(p => {
+    const card = el('article', 'product'), total = el('div', 'total');
+    const changed = () => {
+      const mine = chosen().filter(i => i.p.id === p.id);
+      card.classList.toggle('on', mine.length > 0);
+      const kg = mine.reduce((s, i) => s + i.kg, 0);
+      total.textContent = kg ? 'Total: ' + fmt(kg) + ' kg' : '';
+    };
+    if (p.image) { const img = el('img'); img.src = imageUrl(p.image); img.alt = p.name; img.loading = 'lazy'; card.append(img); }
+    const meta = el('div', 'meta');
+    meta.append(el('span', '', 'Cod ' + p.code + (p.unit ? ' · UM: ' + p.unit : '')), el('span', 'badge', p.type || 'Produs'));
+    card.append(meta, el('h3', '', p.name));
+    sizes(p).forEach(w => {
+      const row = el('div', 'row');
+      row.append(el('strong', '', w.label || 'Cantitate'), stepper(p, w.label, changed));
+      card.append(row);
+    });
+    if (p.doner && !p.weights.length) card.append(el('p', 'note', 'Dimensiuni indisponibile. Contactați-ne.'));
+    card.append(total); changed();
+    return card;
+  });
+  $('products').replaceChildren(...(cards.length ? cards : [el('div', 'empty',
+    products.length ? 'Niciun produs găsit.' : 'Nu aveți încă produse alocate. Contactați-ne.')]));
+}
+
+const title = (name, weight) => name + (weight ? ' — ' + weight : '');
+function updateCart() {
+  const list = chosen(), kg = list.reduce((s, i) => s + i.kg, 0);
+  $('cart').hidden = !list.length || $('vProducts').hidden;
+  $('count').textContent = list.length + (list.length === 1 ? ' articol' : ' articole') + (kg ? ' · ' + fmt(kg) + ' kg doner' : '');
+}
+function line(a, b) { const d = el('div', 'line'); d.append(el('span', '', a), b instanceof Node ? b : el('span', '', b)); return d; }
+
+function drawSummary() {
+  const list = chosen();
+  if (!list.length) { $('dlg').close(); return drawProducts(); }
+  $('summary').replaceChildren(...list.map(i => {
+    const row = el('div', 'row');
+    row.append(el('span', '', title(i.p.name, i.weight)), stepper(i.p, i.weight, () => {
+      if (!cart[keyOf(i.p, i.weight)]) drawSummary(); else sumKg();
+    }));
+    return row;
+  }));
+  sumKg();
+}
+function sumKg() { const kg = chosen().reduce((s, i) => s + i.kg, 0); $('sumKg').textContent = kg ? 'Total doner: ' + fmt(kg) + ' kg' : ''; }
+
+function drawOrders(orders) {
+  const boxes = orders.map(o => {
+    const box = el('article', 'order');
+    box.append(line(o.date + ' · ' + o.id, el('span', 'badge', o.status)));
+    box.append(...o.items.map(i => line(title(i.name, i.weight), '× ' + i.qty)));
+    if (o.delivery) box.append(el('p', 'note', 'Livrare dorită: ' + o.delivery));
+    if (o.note) box.append(el('p', 'note', 'Observații: ' + o.note));
+    const again = el('button', 'link', 'Comandă din nou');
+    again.onclick = () => {
+      let missing = 0;
+      cart = {};
+      o.items.forEach(i => {
+        const p = products.find(x => x.id === i.id);
+        if (p && sizes(p).some(w => w.label === i.weight)) cart[keyOf(p, i.weight)] = i.qty; else missing++;
+      });
+      saveCart(); tab(false); drawProducts();
+      if (missing) say(missing + ' articol(e) nu mai sunt disponibile.');
+    };
+    box.append(again);
+    return box;
+  });
+  $('vOrders').replaceChildren(...(boxes.length ? boxes : [el('div', 'empty', 'Nu aveți încă nicio comandă.')]));
+}
+
+function tab(orders) {
+  $('vProducts').hidden = orders; $('vOrders').hidden = !orders;
+  $('tabProducts').setAttribute('aria-selected', !orders); $('tabOrders').setAttribute('aria-selected', orders);
+  updateCart();
+}
+$('tabProducts').onclick = () => tab(false);
+$('tabOrders').onclick = () => tab(true);
+$('search').oninput = drawProducts;
+$('review').onclick = () => {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $('delivery').min = d.toISOString().slice(0, 10);
+  $('dlgMsg').textContent = '';
+  $('dlg').showModal(); drawSummary();
+};
+$('close').onclick = () => $('dlg').close();
+$('dlg').onclose = () => { if (products.length) drawProducts(); };
+$('order').onclick = async () => {
+  if (!$('delivery').reportValidity()) return;
+  requestId = requestId || Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+  const items = chosen().map(i => ({ id: i.p.id, weight: i.weight, qty: i.qty }));
+  $('dlgMsg').textContent = '';
+  const r = await api($('order'), 'placeOrder', token, items, requestId, $('delivery').value, $('note').value);
+  if (!r) return;
+  cart = {}; saveCart(); $('note').value = ''; $('delivery').value = '';
+  $('dlg').close();
+  say('Comanda ' + r.orderId + ' a fost trimisă. Vă mulțumim!');
+  tab(true); scrollTo(0, 0); await load();
+};
+$('delivery').onchange = $('note').oninput = () => requestId = '';
+$('out').onclick = () => showAuth();
+
+if (GOOGLE_CLIENT_ID) {
+  const gsi = document.createElement('script');
+  gsi.src = 'https://accounts.google.com/gsi/client';
+  gsi.onload = () => {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: async g => {
+      const r = await api(null, 'googleLogin', g.credential);
+      if (r) enter(r.token);
+    } });
+    google.accounts.id.renderButton($('google'), { theme: 'outline', size: 'large', width: 300, locale: 'ro' });
+  };
+  document.head.append(gsi);
+}
+if (token) load(); else $('auth').hidden = false;
+</script>
+</body>
+</html>
