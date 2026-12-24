@@ -91,6 +91,14 @@ main.wrap{padding-top:18px;padding-bottom:130px}
 .banner{background:var(--soft);border:1px solid var(--brand);border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}
 .order .actions{justify-content:flex-end;gap:20px}
 .danger{color:#b42318}
+.order summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none}
+.order summary::-webkit-details-marker{display:none}
+.order summary strong{display:block;font-size:17px}
+.order summary small{color:var(--muted)}
+.order summary::after{content:'▾';color:var(--brand);font-size:20px}
+.order[open] summary{border-bottom:1px solid var(--line);padding-bottom:10px}
+.order[open] summary::after{content:'▴'}
+.order summary .badge{margin-left:auto}
 .empty{color:var(--muted);text-align:center;padding:48px 0;grid-column:1/-1}
 dialog{border:0;border-radius:22px;padding:22px;width:min(520px,94vw);max-height:92vh;color:var(--ink)}
 dialog::backdrop{background:rgba(20,33,61,.5)}
@@ -173,7 +181,7 @@ dialog h3{margin:0 0 8px;font-size:20px}
   <p id="dlgInfo" class="note"></p>
   <div id="summary"></div>
   <p class="total" id="sumKg"></p>
-  <label class="field">Data livrării dorite (opțional)<input id="delivery" type="date"></label>
+  <label class="field">Data livrării<input id="delivery" type="date" required></label>
   <label class="field">Observații (opțional)<textarea id="note" maxlength="500"></textarea></label>
   <p id="dlgMsg" role="alert"></p>
   <div class="actions"><button id="order" class="btn">Trimite comanda</button><button id="close" class="link">Continuă cumpărăturile</button></div>
@@ -181,7 +189,7 @@ dialog h3{margin:0 0 8px;font-size:20px}
 
 <script>
 // Adresa Web App a scriptului NOU (se termină cu /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbzZJbF7pwODie8xrfGn9zuyiUU1iSaaEyA0E-AQYJfloKxcwXh3jWRfAw4MEPPsfDbNKA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbx7iJOElFb9z8TySk62Fi3sar-9HrYHdE0IsTAVpwHnqKL1ezplhxdSotW3Q0NK4ltXng/exec';
 // Opțional: ID client Google (se termină cu .apps.googleusercontent.com)
 const GOOGLE_CLIENT_ID = '';
 
@@ -198,7 +206,9 @@ const MSG = {
   expired: 'Timpul a expirat. Cereți un cod nou.',
   auth: 'Autentificați-vă din nou.',
   items: 'Unele produse s-au modificat. Reîncărcați pagina.',
-  closed: 'Comanda de azi nu mai poate fi modificată. Contactați-ne.',
+  closed: 'Comanda pentru această dată nu mai poate fi modificată. Contactați-ne.',
+  date: 'Alegeți data livrării (de azi înainte).',
+  datebusy: 'Aveți deja o comandă pentru această dată.',
   changed: 'Comanda s-a modificat între timp. Verificați-o și încercați din nou.',
   fail: 'A apărut o problemă. Încercați din nou.'
 };
@@ -416,19 +426,29 @@ function drawSummary() {
 }
 function sumKg() { const kg = chosen().reduce((s, i) => s + i.kg, 0); $('sumKg').textContent = kg ? 'Greutate totală: ' + fmt(kg) + ' kg' : ''; }
 
-const todayOpen = () => orders.find(o => o.editable);
-const actionLabel = () => edit ? 'Salvează modificările' : todayOpen() ? 'Adaugă la comanda de azi' : 'Trimite comanda';
+// ziua în România, ca aaaa-ll-zz
+const day = plus => new Date(Date.now() + plus * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Bucharest' });
+const nice = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00').toLocaleDateString('ro-RO', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Fără dată';
+const orderFor = date => orders.find(o => o.delivery === date && (!edit || o.id !== edit.id));
+
+/** Spune în coș ce se întâmplă pentru data aleasă. */
+function dateInfo() {
+  const date = $('delivery').value, other = date && orderFor(date);
+  $('order').textContent = edit ? 'Salvează modificările' : other && other.editable ? 'Adaugă la comandă' : 'Trimite comanda';
+  $('dlgInfo').textContent = !date ? '' :
+    other && edit ? MSG.datebusy :
+    other && !other.editable ? MSG.closed :
+    other ? 'Aveți deja o comandă pentru ' + nice(date) + ': ' + other.items.map(i => i.qty + ' × ' + title(i.name, i.weight)).join(', ') + '. Produsele se adaugă la ea.' :
+    edit ? 'Comanda pentru ' + nice(date) : 'Comandă nouă pentru ' + nice(date);
+}
 
 function drawBanner() {
-  const b = $('banner'), open = todayOpen();
-  b.hidden = false;
-  if (edit) {
-    const cancel = el('button', 'link', 'Renunță');
-    cancel.onclick = () => { stopEdit(); tab(true); };
-    b.replaceChildren(el('span', '', 'Modificați comanda ' + edit.id), cancel);
-  } else if (open) b.replaceChildren(el('span', '', 'Aveți deja o comandă azi. Produsele alese se adaugă la ea.'));
-  else if (orders.some(o => o.today)) b.replaceChildren(el('span', '', MSG.closed));
-  else b.hidden = true;
+  const b = $('banner');
+  b.hidden = !edit;
+  if (!edit) return;
+  const cancel = el('button', 'link', 'Renunță');
+  cancel.onclick = () => { stopEdit(); tab(true); };
+  b.replaceChildren(el('span', '', 'Modificați comanda pentru ' + nice($('delivery').value)), cancel);
 }
 
 function fill(o) {
@@ -448,31 +468,34 @@ function stopEdit() {
 }
 function startEdit(o) {
   stopEdit();
-  edit = { id: o.id, rev: o.rev, draft: cart, delivery: /^\d{4}-\d{2}-\d{2}$/.test(o.delivery) ? o.delivery : '', note: o.note };
+  edit = { id: o.id, rev: o.rev, draft: cart, delivery: o.delivery, note: o.note };
   const missing = fill(o);
   $('delivery').value = edit.delivery; $('note').value = edit.note;
   saveCart(); tab(false); refresh(); scrollTo(0, 0);
+  openCart();
   if (missing) say(missing + ' articol(e) nu mai sunt disponibile și vor fi eliminate la salvare.');
 }
 
 function drawOrders() {
+  const open = new Set([...document.querySelectorAll('.order[open]')].map(x => x.dataset.id));
   const boxes = orders.map(o => {
-    const box = el('article', 'order'), actions = el('div', 'actions');
-    box.append(line(o.date + ' · ' + o.id, el('span', 'badge', o.status)));
-    box.append(...o.items.map(i => line(title(i.name, i.weight), '× ' + i.qty)));
-    if (o.delivery) box.append(el('p', 'note', 'Livrare dorită: ' + o.delivery));
+    const box = el('details', 'order'), actions = el('div', 'actions'), head = el('summary'), name = el('div');
+    box.dataset.id = o.id; box.open = open.has(o.id);
+    name.append(el('strong', '', nice(o.delivery)), el('small', '', o.items.length + (o.items.length === 1 ? ' articol · ' : ' articole · ') + o.id));
+    head.append(name, el('span', 'badge', o.status));
+    box.append(head, ...o.items.map(i => line(title(i.name, i.weight), '× ' + i.qty)));
     if (o.note) box.append(el('p', 'note', 'Observații: ' + o.note));
     if (o.editable) {
       const change = el('button', 'link', 'Modifică'), remove = el('button', 'link danger', 'Șterge');
       change.onclick = () => startEdit(o);
       remove.onclick = async () => {
-        if (!confirm('Ștergeți comanda ' + o.id + '?')) return;
+        if (!confirm('Ștergeți comanda pentru ' + nice(o.delivery) + '?')) return;
         const r = await api(remove, 'deleteOrder', token, o.id);
         if (r) { if (edit && edit.id === o.id) stopEdit(); say('Comanda a fost ștearsă.'); }
         await load();
       };
       actions.append(remove, change);
-    } else if (!o.today) {
+    } else {
       const again = el('button', 'link', 'Comandă din nou');
       again.onclick = () => {
         stopEdit();
@@ -496,15 +519,15 @@ function tab(orders) {
 $('tabProducts').onclick = () => tab(false);
 $('tabOrders').onclick = () => tab(true);
 $('search').oninput = drawProducts;
+function openCart() {
+  $('delivery').min = day(0);
+  if (!edit && !$('delivery').value) $('delivery').value = day(1);
+  $('dlgMsg').textContent = '';
+  $('dlg').showModal(); drawSummary(); dateInfo();
+}
 $('review').onclick = () => {
   if (!chosen().length) return say('Coșul este gol. Pentru a anula comanda folosiți «Șterge».');
-  const open = todayOpen();
-  $('order').textContent = actionLabel();
-  $('dlgInfo').textContent = !edit && open ? 'Se adaugă la comanda ' + open.id + '.' : '';
-  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  $('delivery').min = d.toISOString().slice(0, 10);
-  $('dlgMsg').textContent = '';
-  $('dlg').showModal(); drawSummary();
+  openCart();
 };
 $('close').onclick = () => $('dlg').close();
 $('dlg').onclose = () => { if (products.length) drawProducts(); };
@@ -519,18 +542,19 @@ $('order').onclick = async () => {
   if (!r) {
     // comanda s-a schimbat sau s-a închis: reîncarcă starea reală
     const msg = $('dlgMsg').textContent;
-    if (msg === MSG.changed || msg === MSG.closed) { $('dlg').close(); say(msg); await load(); }
+    if (msg === MSG.changed || (edit && msg === MSG.closed)) { $('dlg').close(); say(msg); await load(); }
     return;
   }
   const done = edit ? 'a fost modificată' : r.added ? 'a fost completată' : 'a fost trimisă';
   cart = edit ? edit.draft : {}; edit = null; saveCart(); $('note').value = ''; $('delivery').value = '';
   $('dlg').close();
-  say('Comanda ' + r.orderId + ' ' + done + '. Vă mulțumim!');
+  say('Comanda pentru ' + nice(when) + ' ' + done + '. Vă mulțumim!');
   tab(true); scrollTo(0, 0); await load();
 };
 $('delivery').onchange = $('note').oninput = () => {
   if (edit) { edit.delivery = $('delivery').value; edit.note = $('note').value; saveCart(); }
   requestId = '';
+  dateInfo(); drawBanner();
 };
 $('out').onclick = () => showAuth();
 
