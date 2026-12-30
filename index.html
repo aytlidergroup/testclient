@@ -154,6 +154,13 @@ dialog h3{margin:0 0 8px;font-size:20px}
 .who{flex:1;min-width:0;overflow-wrap:anywhere}
 #loading{padding-top:30vh}
 @media (max-width:760px){.herologo{width:170px;margin-bottom:8px}.hero h1{font-size:19px}}
+.avatar{width:44px;height:44px;flex:none;border-radius:50%;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center}
+.avatar[aria-pressed=true]{background:var(--brand);color:#fff}
+.panel{display:block;width:100%;max-width:640px;margin:0 auto 14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h2{margin:0 0 12px;font-size:19px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
+input[readonly]{background:var(--bg);color:var(--muted)}
+button.panel{text-align:center;padding:14px}
 </style>
 </head>
 <body>
@@ -198,7 +205,7 @@ dialog h3{margin:0 0 8px;font-size:20px}
 
 <div id="shop" hidden>
   <header><div class="wrap">
-    <div class="top"><img class="toplogo" src="logo.png" alt="AYT Halal Meat"><div class="who"><strong id="business"></strong><small id="who"></small></div><button id="out" class="link">Ieșire</button></div>
+    <div class="top"><img class="toplogo" src="logo.png" alt="AYT Halal Meat"><div class="who"><strong id="business"></strong><small id="who"></small></div><button id="account" class="avatar" aria-label="Contul meu" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button></div>
     <nav><button id="tabProducts" aria-selected="true">Produse</button><button id="tabOrders" aria-selected="false">Comenzile mele</button></nav>
   </div></header>
   <main class="wrap">
@@ -223,6 +230,33 @@ dialog h3{margin:0 0 8px;font-size:20px}
       <div id="products" class="grid"></div>
     </section>
     <section id="vOrders" hidden></section>
+    <section id="vAccount" hidden>
+      <form id="fProfile" class="panel">
+        <h2>Datele mele</h2>
+        <p class="note" id="profileInfo"></p>
+        <label class="field">Firma<input id="pBusiness" readonly></label>
+        <label class="field">E-mail / utilizator<input id="pUser" readonly></label>
+        <div class="two">
+          <label class="field">Persoană de contact *<input name="person" autocomplete="name" maxlength="100" required></label>
+          <label class="field">Telefon *<input name="phone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" pattern="\+?[0-9 \(\)\.\-]{7,20}" required></label>
+        </div>
+        <label class="field">Adresa de livrare *<input name="address" autocomplete="street-address" maxlength="200" required></label>
+        <div class="two">
+          <label class="field">Oraș *<input name="city" autocomplete="address-level2" maxlength="100" required></label>
+          <label class="field">Județ<input name="county" autocomplete="address-level1" maxlength="100"></label>
+        </div>
+        <label class="field">CUI<input name="cui" maxlength="20"></label>
+        <button class="btn wide">Salvează datele</button>
+      </form>
+      <form id="fChange" class="panel">
+        <h2>Schimbare parolă</h2>
+        <label class="field">Parola actuală<input id="oldPass" type="password" autocomplete="current-password" required></label>
+        <label class="field">Parola nouă (minimum 8 caractere)<input id="newPass" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+        <label class="field">Repetați parola nouă<input id="newPass2" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+        <button class="btn wide">Schimbă parola</button>
+      </form>
+      <button id="out" class="panel link danger">Ieșire din cont</button>
+    </section>
   </main>
   <div id="cart" class="cart" hidden><strong id="count"></strong><button id="review" class="btn">Vezi coșul</button></div>
 </div>
@@ -244,7 +278,7 @@ dialog h3{margin:0 0 8px;font-size:20px}
 
 <script>
 // Adresa Web App a scriptului NOU (se termină cu /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbw6o-J8D0JrHnVrYJeC82Fo7FfmcUVLk3CM181szkEJNhMi-LGEQX-rnTe7J0k7nOKjDA/exec';
+const API_URL = 'PUNETI_AICI_ADRESA_EXEC';
 // Opțional: ID client Google (se termină cu .apps.googleusercontent.com)
 const GOOGLE_CLIENT_ID = '';
 
@@ -261,6 +295,9 @@ const MSG = {
   expired: 'Timpul a expirat. Cereți un cod nou.',
   auth: 'Autentificați-vă din nou.',
   items: 'Unele produse s-au modificat. Reîncărcați pagina.',
+  oldpass: 'Parola actuală este greșită.',
+  phone: 'Introduceți un număr de telefon valid.',
+  profile: 'Completați câmpurile obligatorii.',
   closed: 'Comanda pentru această dată nu mai poate fi modificată. Contactați-ne.',
   date: 'Alegeți data livrării (de azi înainte).',
   datebusy: 'Aveți deja o comandă pentru această dată.',
@@ -269,7 +306,7 @@ const MSG = {
 };
 const $ = id => document.getElementById(id);
 let pref = { view: 'list', sort: 'rec', fav: [] };
-let token = '', setupToken = '', products = [], cart = {}, requestId = '', type = '', who = '', edit = null, orders = [], timer;
+let token = '', setupToken = '', products = [], cart = {}, requestId = '', type = '', who = '', edit = null, orders = [], profile = {}, asked = false, timer;
 try { token = localStorage.getItem('po_token') || ''; } catch (e) {}
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -300,7 +337,7 @@ async function api(btn, fn, ...args) {
 }
 
 function step(id) { ['fLogin', 'fEmail', 'fCode', 'fPass'].forEach(f => $(f).hidden = f !== id); }
-function showAuth() { saveToken(''); cart = {}; edit = null; $('note').value = $('delivery').value = ''; ['dlg', 'sheet', 'zoom'].forEach(i => { if ($(i).open) $(i).close(); }); $('shop').hidden = true; $('auth').hidden = false; step('fLogin'); }
+function showAuth() { saveToken(''); cart = {}; edit = null; asked = false; $('fProfile').reset(); $('fChange').reset(); tab(false); $('note').value = $('delivery').value = ''; ['dlg', 'sheet', 'zoom'].forEach(i => { if ($(i).open) $(i).close(); }); $('shop').hidden = true; $('auth').hidden = false; step('fLogin'); }
 function onSubmit(id, handler) { $(id).onsubmit = e => { e.preventDefault(); handler(e.target.querySelector('.btn')); }; }
 
 document.querySelectorAll('[data-code]').forEach(b => b.onclick = () => {
@@ -343,6 +380,10 @@ async function load() {
   $('business').textContent = r.business; $('who').textContent = r.email;
   $('shop').hidden = false;
   drawOrders(); drawChips(); drawProducts(); updateCart(); drawBanner();
+  profile = r.profile || {};
+  fillProfile(r.business);
+  // prima dată: cere completarea datelor
+  if (!profile.phone && !asked) { asked = true; tab('account'); }
 }
 
 const sizes = p => p.doner ? p.weights : [{ label: '', kg: 0 }];
@@ -619,11 +660,37 @@ function drawOrders() {
   $('vOrders').replaceChildren(...(boxes.length ? boxes : [el('div', 'empty', 'Nu aveți încă nicio comandă.')]));
 }
 
-function tab(orders) {
-  $('vProducts').hidden = orders; $('vOrders').hidden = !orders;
-  $('tabProducts').setAttribute('aria-selected', !orders); $('tabOrders').setAttribute('aria-selected', orders);
+/* false = produse, true = comenzi, 'account' = contul meu */
+function tab(view) {
+  const account = view === 'account';
+  $('vProducts').hidden = !!view; $('vOrders').hidden = view !== true; $('vAccount').hidden = !account;
+  $('tabProducts').setAttribute('aria-selected', !view); $('tabOrders').setAttribute('aria-selected', view === true);
+  $('account').setAttribute('aria-pressed', account);
   updateCart();
 }
+
+function fillProfile(business) {
+  const f = $('fProfile');
+  $('pBusiness').value = business; $('pUser').value = who;
+  ['person', 'phone', 'address', 'city', 'county', 'cui'].forEach(k => f.elements[k].value = profile[k] || '');
+  $('profileInfo').textContent = profile.phone ? '' : 'Completați datele pentru a finaliza înregistrarea.';
+}
+$('account').onclick = () => { tab('account'); scrollTo(0, 0); };
+onSubmit('fProfile', async btn => {
+  const first = !profile.phone;
+  const r = await api(btn, 'saveProfile', token, Object.fromEntries(new FormData($('fProfile'))));
+  if (!r) return;
+  profile = r.profile; $('profileInfo').textContent = '';
+  say('Datele au fost salvate.');
+  if (first) { tab(false); scrollTo(0, 0); }
+});
+onSubmit('fChange', async btn => {
+  if ($('newPass').value !== $('newPass2').value) return say('Parolele nu coincid.');
+  const r = await api(btn, 'changePassword', token, $('oldPass').value, $('newPass').value);
+  if (!r) return;
+  saveToken(r.token); $('fChange').reset();
+  say('Parola a fost schimbată.');
+});
 $('tabProducts').onclick = () => tab(false);
 $('tabOrders').onclick = () => tab(true);
 $('search').oninput = drawProducts;
