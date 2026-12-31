@@ -17,28 +17,32 @@
    ========================================================= */
 :root {
   /* Color Palette - Neutrals & Surfaces */
-  --surface-0: #f2f4f7;          /* Page canvas */
-  --surface-1: #ffffff;          /* Cards, sheets, header */
-  --surface-2: #f8f9fb;          /* Subtle nested surface */
+  --surface-0: #f2f4f7;
+  --surface-1: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-3: #eef1f5;
   --surface-glass: rgba(255, 255, 255, 0.88);
-  --surface-dark: #0d0c0a;       /* Hero & floating cart */
+  --surface-dark: #0d0c0a;
   --surface-dark-2: #1c1812;
 
   /* Ink Hierarchy (WCAG AA >= 4.5:1 on white) */
-  --ink-primary: #14110c;        /* Contrast ~18:1 */
-  --ink-secondary: #3f4652;      /* Contrast ~9.3:1 */
-  --ink-muted: #555e6d;          /* Contrast ~6.4:1 */
+  --ink-primary: #14110c;
+  --ink-secondary: #3f4652;
+  --ink-muted: #555e6d;
   --ink-inverse: #ffffff;
   --ink-inverse-muted: rgba(255, 255, 255, 0.78);
 
   /* Brand & Accent */
-  --brand: #785410;              /* Contrast 6.2:1 on white */
+  --brand: #785410;
   --brand-hover: #5e410b;
   --brand-soft: #fbf3df;
+  --brand-soft-hover: #f5e5bd;
   --brand-border: #e6cf99;
-  --accent: #d9a62b;             /* High-visibility gold accent */
+  --accent: #d9a62b;
   --accent-hover: #c4931d;
-  --danger: #b42318;             /* Contrast 6.3:1 on white */
+  --accent-ring: rgba(217, 166, 43, 0.28);
+  --danger: #b42318;
+  --danger-hover: #8f1a12;
   --danger-soft: #fef3f2;
   --fav: #c77d00;
 
@@ -46,25 +50,29 @@
   --border-subtle: #e6e9ef;
   --border-strong: #d0d5dd;
 
-  /* 8-Point Spacing System */
-  --space-1: 0.25rem;  /* 4px  (half-step for optical nudges) */
-  --space-2: 0.5rem;   /* 8px  */
-  --space-3: 0.75rem;  /* 12px (1.5x) */
-  --space-4: 1rem;     /* 16px */
-  --space-5: 1.5rem;   /* 24px */
-  --space-6: 2rem;     /* 32px */
-  --space-8: 3rem;     /* 48px */
-  --space-10: 4rem;    /* 64px */
+  /* Skeleton Shimmer */
+  --skeleton-base: #e7ebf0;
+  --skeleton-highlight: #f7f9fb;
 
-  /* Modular Typography Scale (1.2 ratio base 16px) */
+  /* 8-Point Spacing System */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4rem;
+
+  /* Modular Typography Scale */
   --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --text-xs: 0.75rem;    /* 12px */
-  --text-sm: 0.875rem;   /* 14px */
-  --text-base: 1rem;     /* 16px */
-  --text-md: 1.125rem;   /* 18px */
-  --text-lg: 1.375rem;   /* 22px */
-  --text-xl: 1.75rem;    /* 28px */
-  --text-display: clamp(1.75rem, 3vw, 2.5rem); /* 28px–40px */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-display: clamp(1.75rem, 3vw, 2.5rem);
 
   /* Radii */
   --radius-sm: 8px;
@@ -73,7 +81,7 @@
   --radius-xl: 24px;
   --radius-pill: 999px;
 
-  /* Layered Z-Axis Elevation & Soft Ambient Shadows */
+  /* Layered Z-Axis Elevation */
   --z-base: 1;
   --z-header: 20;
   --z-cart: 40;
@@ -89,6 +97,48 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 150ms;
   --t-base: 240ms;
+}
+
+/* Semantic Dark Theme Overrides */
+:root[data-theme="dark"] {
+  --surface-0: #0b0a09;
+  --surface-1: #151310;
+  --surface-2: #1d1a16;
+  --surface-3: #26221d;
+  --surface-glass: rgba(21, 19, 16, 0.88);
+  --surface-dark: #070605;
+  --surface-dark-2: #1f1a13;
+
+  --ink-primary: #f4f1ea;
+  --ink-secondary: #c9c3b8;
+  --ink-muted: #9b9488;
+  --ink-inverse: #14110c;
+  --ink-inverse-muted: rgba(20, 17, 12, 0.78);
+
+  --brand: #e3b23c;
+  --brand-hover: #f0c456;
+  --brand-soft: #2a2110;
+  --brand-soft-hover: #382c16;
+  --brand-border: #59441b;
+  --accent: #e3b23c;
+  --accent-hover: #f0c456;
+  --accent-ring: rgba(227, 178, 60, 0.34);
+  --danger: #f97066;
+  --danger-hover: #fda29b;
+  --danger-soft: #2c1514;
+  --fav: #f0c456;
+
+  --border-subtle: #292520;
+  --border-strong: #3d372f;
+
+  --skeleton-base: #221e19;
+  --skeleton-highlight: #312c25;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 26px -6px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 22px 48px -12px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 26px 60px -12px rgba(0, 0, 0, 0.85);
 }
 
 /* =========================================================
@@ -111,6 +161,7 @@ body {
   color: var(--ink-primary);
   background: var(--surface-0);
   min-height: 100vh;
+  transition: background-color var(--t-base) var(--ease), color var(--t-base) var(--ease);
 }
 
 button, input, textarea, select {
@@ -137,7 +188,7 @@ button:disabled {
 }
 
 /* =========================================================
-   3. REUSABLE PRIMITIVES (Buttons, Inputs, Badges)
+   3. REUSABLE PRIMITIVES
    ========================================================= */
 input, textarea, select {
   width: 100%;
@@ -148,7 +199,7 @@ input, textarea, select {
   font-size: var(--text-base);
   color: var(--ink-primary);
   box-shadow: var(--shadow-xs);
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background-color var(--t-base) var(--ease);
 }
 
 input::placeholder, textarea::placeholder {
@@ -162,7 +213,7 @@ input:hover, textarea:hover, select:hover {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(217, 166, 43, 0.28);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 textarea {
@@ -224,7 +275,7 @@ input[readonly] {
 }
 
 .danger { color: var(--danger); }
-.danger:hover { color: #8f1a12; }
+.danger:hover { color: var(--danger-hover); }
 
 .field {
   display: flex;
@@ -267,8 +318,8 @@ input[readonly] {
   grid-column: span 6;
   background:
     radial-gradient(circle at 50% 28%, rgba(217, 166, 43, 0.16), transparent 55%),
-    radial-gradient(circle at 50% 40%, #2a2216, var(--surface-dark) 72%);
-  color: var(--ink-inverse);
+    radial-gradient(circle at 50% 40%, #2a2216, #0d0c0a 72%);
+  color: #ffffff;
   padding: var(--space-10);
   display: flex;
   flex-direction: column;
@@ -297,7 +348,7 @@ input[readonly] {
 
 .hero p {
   font-size: var(--text-md);
-  color: var(--ink-inverse-muted);
+  color: rgba(255, 255, 255, 0.78);
   margin: 0;
   max-width: 38ch;
 }
@@ -367,13 +418,14 @@ header {
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 3px solid var(--accent);
   box-shadow: var(--shadow-sm);
+  transition: background-color var(--t-base) var(--ease), border-color var(--t-base) var(--ease);
 }
 
 .top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding-top: var(--space-3);
   padding-bottom: var(--space-2);
 }
@@ -402,6 +454,40 @@ header {
   display: block;
   font-size: var(--text-xs);
   color: var(--ink-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.icon-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--brand-border);
+  color: var(--brand);
+}
+
+.icon-btn[aria-pressed="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  color: var(--brand);
 }
 
 .avatar {
@@ -574,7 +660,7 @@ main.wrap {
 }
 
 /* =========================================================
-   7. PRODUCT CATALOG (12-Column Responsive Grid)
+   7. PRODUCT CATALOG & SKELETON LOADERS
    ========================================================= */
 .grid {
   display: grid;
@@ -583,7 +669,7 @@ main.wrap {
 }
 
 .product {
-  grid-column: span 3; /* 4 per row on desktop */
+  grid-column: span 3;
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -652,7 +738,7 @@ main.wrap {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
   font-size: 18px;
@@ -714,9 +800,63 @@ main.wrap {
   padding: var(--space-2) var(--space-3);
 }
 
+/* Skeleton Shimmer Primitives */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skel {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.product.skeleton {
+  pointer-events: none;
+}
+
+.product.skeleton:hover {
+  transform: none;
+  box-shadow: var(--shadow-xs);
+}
+
+.skeleton .pic {
+  cursor: default;
+  padding: var(--space-2);
+}
+
+.skeleton .skel-pic {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+}
+
+.skeleton .skel-line {
+  height: 12px;
+  width: 62%;
+}
+
+.skeleton .skel-title {
+  height: 18px;
+  width: 92%;
+}
+
+.skeleton .skel-btn {
+  height: 42px;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
 /* View Modes */
 .grid.list .product {
-  grid-column: span 6; /* 2 per row on desktop */
+  grid-column: span 6;
   flex-direction: row;
 }
 
@@ -729,7 +869,7 @@ main.wrap {
   padding: var(--space-2);
 }
 
-.list .pic img, .list .noimg {
+.list .pic img, .list .noimg, .list .skeleton .skel-pic {
   position: absolute;
   inset: var(--space-2);
   width: calc(100% - var(--space-4));
@@ -741,13 +881,13 @@ main.wrap {
 .list .fav { width: 32px; height: 32px; font-size: 16px; top: var(--space-2); right: var(--space-2); }
 
 .grid.icons .product {
-  grid-column: span 2; /* 6 per row on desktop */
+  grid-column: span 2;
 }
 .icons .pic { aspect-ratio: 1 / 1; }
 .icons .body { padding: var(--space-3); }
 
 .grid.large .product {
-  grid-column: span 4; /* 3 per row on desktop */
+  grid-column: span 4;
 }
 .large .pic {
   aspect-ratio: auto;
@@ -791,7 +931,7 @@ main.wrap {
 }
 
 .step button:hover {
-  background: #f5e5bd;
+  background: var(--brand-soft-hover);
 }
 
 .step button:active {
@@ -824,8 +964,8 @@ main.wrap {
   max-width: 1168px;
   margin: 0 auto;
   background: var(--surface-dark);
-  color: var(--ink-inverse);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: var(--space-3) var(--space-4);
   display: flex;
@@ -843,7 +983,7 @@ main.wrap {
 
 .cart .btn {
   background: var(--accent);
-  color: var(--surface-dark);
+  color: #14110c;
   box-shadow: none;
 }
 
@@ -991,7 +1131,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgba(13, 12, 10, 0.56);
+  background: rgba(13, 12, 10, 0.62);
   backdrop-filter: blur(4px);
 }
 
@@ -1147,7 +1287,8 @@ dialog h3 {
   max-width: 460px;
   margin: 0 auto;
   background: var(--surface-dark);
-  color: var(--ink-inverse);
+  color: #ffffff;
+  border: 1px solid var(--border-strong);
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
@@ -1168,10 +1309,10 @@ dialog h3 {
    12. RESPONSIVE BREAKPOINTS (Tablet & Mobile)
    ========================================================= */
 @media (max-width: 1024px) {
-  .product { grid-column: span 4; }            /* 3 per row */
-  .grid.icons .product { grid-column: span 3; } /* 4 per row */
-  .grid.large .product { grid-column: span 6; } /* 2 per row */
-  .grid.list .product { grid-column: span 12; } /* 1 per row */
+  .product { grid-column: span 4; }
+  .grid.icons .product { grid-column: span 3; }
+  .grid.large .product { grid-column: span 6; }
+  .grid.list .product { grid-column: span 12; }
 }
 
 @media (max-width: 760px) {
@@ -1194,10 +1335,10 @@ dialog h3 {
   .card { padding: var(--space-5); }
 
   .grid { gap: var(--space-3); }
-  .product { grid-column: span 6; }            /* 2 per row */
-  .grid.icons .product { grid-column: span 4; } /* 3 per row */
+  .product { grid-column: span 6; }
+  .grid.icons .product { grid-column: span 4; }
   .grid.large .product,
-  .grid.list .product { grid-column: span 12; } /* 1 per row */
+  .grid.list .product { grid-column: span 12; }
 
   .body { padding: var(--space-3); }
   .foot .step { gap: 4px; }
@@ -1274,7 +1415,16 @@ dialog h3 {
 
 <div id="shop" hidden>
   <header><div class="wrap">
-    <div class="top"><img class="toplogo" src="logo.png" alt="AYT Halal Meat"><div class="who"><strong id="business"></strong><small id="who"></small></div><button id="account" class="avatar" aria-label="Contul meu" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button></div>
+    <div class="top">
+      <img class="toplogo" src="logo.png" alt="AYT Halal Meat">
+      <div class="who"><strong id="business"></strong><small id="who"></small></div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Comută tema întunecată" aria-pressed="false" title="Tema întunecată / luminoasă">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="account" class="avatar" aria-label="Contul meu" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button>
+      </div>
+    </div>
     <nav><button id="tabProducts" aria-selected="true">Produse</button><button id="tabOrders" aria-selected="false">Comenzile mele</button></nav>
   </div></header>
   <main class="wrap">
@@ -1296,7 +1446,7 @@ dialog h3 {
           <button data-view="large" aria-label="Imagini mari" title="Imagini mari">▣</button>
         </div>
       </div>
-      <div id="products" class="grid"></div>
+      <div id="products" class="grid" aria-busy="false"></div>
     </section>
     <section id="vOrders" hidden></section>
     <section id="vAccount" hidden>
@@ -1378,6 +1528,61 @@ let pref = { view: 'list', sort: 'rec', fav: [] };
 let token = '', setupToken = '', products = [], cart = {}, requestId = '', type = '', who = '', edit = null, orders = [], profile = {}, asked = false, timer;
 try { token = localStorage.getItem('po_token') || ''; } catch (e) {}
 
+/* =========================================================
+   THEME TOGGLE (Semantic Dark / Light Tokens)
+   ========================================================= */
+const SUN_SVG = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>';
+const MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#0b0a09' : '#0d0c0a');
+  const btn = $('themeToggle');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.setAttribute('aria-label', isDark ? 'Comută la tema luminoasă' : 'Comută la tema întunecată');
+    $('themeIcon').innerHTML = isDark ? SUN_SVG : MOON_SVG;
+  }
+}
+
+function initTheme() {
+  let saved = '';
+  try { saved = localStorage.getItem('po_theme') || ''; } catch (e) {}
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+}
+
+$('themeToggle').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  store('po_theme', next);
+  applyTheme(next);
+};
+initTheme();
+
+/* =========================================================
+   SKELETON LOADERS
+   ========================================================= */
+function drawSkeletons(count = 8) {
+  $('products').className = 'grid ' + pref.view;
+  $('products').setAttribute('aria-busy', 'true');
+  const cards = Array.from({ length: count }, () => {
+    const card = el('article', 'product skeleton');
+    card.setAttribute('aria-hidden', 'true');
+    const pic = el('div', 'pic');
+    pic.append(el('div', 'skel skel-pic'));
+    const body = el('div', 'body');
+    body.append(el('div', 'skel skel-line'), el('div', 'skel skel-title'));
+    const foot = el('div', 'foot');
+    foot.append(el('div', 'skel skel-btn'));
+    body.append(foot);
+    card.append(pic, body);
+    return card;
+  });
+  $('products').replaceChildren(...cards);
+}
+
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function say(text) {
   if ($('dlg').open) { $('dlgMsg').textContent = text; return; }
@@ -1430,7 +1635,12 @@ onSubmit('fPass', async btn => {
 function enter(t) { $('toast').hidden = true; saveToken(t); ['password', 'p1', 'p2', 'code'].forEach(i => $(i).value = ''); load(); }
 
 async function load() {
-  $('auth').hidden = true; if ($('shop').hidden) $('loading').hidden = false;
+  $('auth').hidden = true;
+  if ($('shop').hidden) {
+    $('loading').hidden = false;
+  } else {
+    drawSkeletons(8);
+  }
   const r = await api(null, 'getCatalog', token);
   $('loading').hidden = true;
   if (!r) { if ($('shop').hidden) $('auth').hidden = false; return; }
@@ -1613,6 +1823,7 @@ function drawProducts() {
   $('sort').value = SORT[pref.sort] ? pref.sort : 'rec';
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === pref.view));
   $('products').className = 'grid ' + pref.view;
+  $('products').setAttribute('aria-busy', 'false');
   $('products').replaceChildren(...(found.length ? found.map(productCard) : [el('div', 'empty',
     products.length ? 'Niciun produs găsit.' : 'Nu aveți încă produse alocate. Contactați-ne.')]));
 }
